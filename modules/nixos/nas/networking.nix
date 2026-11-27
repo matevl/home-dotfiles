@@ -6,9 +6,13 @@ in
 {
   networking = {
     resolvconf.useLocalResolver = false;
-    firewall.interfaces."tailscale0".allowedTCPPorts = (lib.mapAttrsToList (_: s: s.listen) sites) ++ [
-      ports.forgejoSsh
-    ];
+    firewall = {
+      checkReversePath = "loose";
+      interfaces."tailscale0".allowedTCPPorts = (lib.mapAttrsToList (_: s: s.listen) sites) ++ [
+        ports.forgejoSsh
+        ports.ssh
+      ];
+    };
   };
 
   services = {
