@@ -14,4 +14,5 @@
   transmission = 9091;
   trilium = 8080;
   uptimeKuma = 3002;
+  ssh = 22;
 }
