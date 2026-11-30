@@ -13,6 +13,8 @@
     blacklistedKernelModules = [ "r8169" ];
     kernelParams = [
       "pcie_aspm=off"
+      "amdgpu.baco=0"
+      "consoleblank=0"
     ];
   };
 
