@@ -10,15 +10,20 @@ let
   filebrowserConfig = (pkgs.formats.yaml { }).generate "filebrowser.yaml" {
     http = {
       port = ports.filebrowser;
-      address = "127.0.0.1";
       trustProxyHeaders = true;
     };
     server = {
-      database = "/var/lib/filebrowser-quantum/filebrowser.sqlite";
       sources = [
         {
-          path = "/srv/storage/";
-          name = "Fichiers NAS";
+          path = "/srv/storage";
+          name = "Dossier personnel";
+          config = {
+            defaultEnabled = false;
+          };
+        }
+        {
+          path = "/srv/storage/shared";
+          name = "Commun";
           config = {
             defaultEnabled = false;
           };
@@ -339,6 +344,9 @@ in
           description = "File Browser Quantum";
           wantedBy = [ "multi-user.target" ];
           after = [ "network.target" ];
+          environment = {
+            FILEBROWSER_DATABASE_PATH = "/var/lib/filebrowser-quantum/filebrowser.sqlite";
+          };
           serviceConfig = {
             User = "filebrowser";
             Group = "users";
