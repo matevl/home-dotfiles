@@ -13,6 +13,7 @@
       "pcie_aspm=off"
       "amdgpu.runpm=0"
       "consoleblank=0"
+      "processor.max_cstate=1"
     ];
   };
 
