@@ -267,6 +267,61 @@ in
     pkgs.cockpit
     pkgs.tinyauth
     pkgs.filebrowser-quantum
+    (pkgs.writeShellScriptBin "tinyauth-user" ''
+      set -euo pipefail
+
+      if [ "$(id -u)" -ne 0 ]; then
+        echo "Run as root: sudo tinyauth-user <set|del|list> [username]" >&2
+        exit 1
+      fi
+
+      USERS_FILE="/etc/tinyauth.users"
+      ENV_FILE="/etc/tinyauth.env"
+      ACTION="''${1:-}"
+      USERNAME="''${2:-}"
+
+      if [ ! -f "$USERS_FILE" ]; then
+        ${pkgs.coreutils}/bin/install -m 0600 -o root -g root /dev/null "$USERS_FILE"
+      fi
+
+      if [ ! -f "$ENV_FILE" ] || ! ${pkgs.gnugrep}/bin/grep -q "^TINYAUTH_AUTH_USERSFILE=" "$ENV_FILE"; then
+        ${pkgs.coreutils}/bin/install -m 0600 -o root -g root /dev/null "$ENV_FILE"
+        printf 'TINYAUTH_AUTH_USERSFILE=%s\n' "$USERS_FILE" > "$ENV_FILE"
+      fi
+
+      case "$ACTION" in
+        set)
+          if [ -z "$USERNAME" ]; then
+            echo "Usage: sudo tinyauth-user set <username>" >&2
+            exit 1
+          fi
+          # Creates the user or updates their password if they already exist
+          ${pkgs.apacheHttpd}/bin/htpasswd -B "$USERS_FILE" "$USERNAME"
+          ${pkgs.coreutils}/bin/chmod 600 "$USERS_FILE"
+          ${pkgs.systemd}/bin/systemctl restart tinyauth.service
+          echo "User '$USERNAME' saved and tinyauth restarted."
+          ;;
+        del)
+          if [ -z "$USERNAME" ]; then
+            echo "Usage: sudo tinyauth-user del <username>" >&2
+            exit 1
+          fi
+          ${pkgs.apacheHttpd}/bin/htpasswd -D "$USERS_FILE" "$USERNAME"
+          ${pkgs.systemd}/bin/systemctl restart tinyauth.service
+          echo "User '$USERNAME' removed and tinyauth restarted."
+          ;;
+        list)
+          ${pkgs.coreutils}/bin/cut -d: -f1 "$USERS_FILE"
+          ;;
+        *)
+          echo "Usage: sudo tinyauth-user <set|del|list> [username]" >&2
+          echo "  set <username>  Create user or update existing password" >&2
+          echo "  del <username>  Remove user" >&2
+          echo "  list            List all users" >&2
+          exit 1
+          ;;
+      esac
+    '')
   ];
 
   systemd = {
