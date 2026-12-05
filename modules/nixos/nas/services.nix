@@ -6,8 +6,49 @@
 let
   ports = import ./ports.nix;
   inherit (import ./sites.nix) domain sites url;
+
+  filebrowserConfig = (pkgs.formats.yaml { }).generate "filebrowser.yaml" {
+    http = {
+      port = ports.filebrowser;
+      trustProxyHeaders = true;
+    };
+    server = {
+      sources = [
+        {
+          path = "/srv/storage";
+          name = "Dossier personnel";
+          config = {
+            defaultEnabled = false;
+          };
+        }
+        {
+          path = "/srv/storage/shared";
+          name = "Commun";
+          config = {
+            defaultEnabled = false;
+          };
+        }
+      ];
+    };
+    auth = {
+      adminUsername = "admin";
+      methods = {
+        password.enabled = false;
+        proxy = {
+          enabled = true;
+          header = "Remote-User";
+          logoutRedirectUrl = "${url "auth"}/logout";
+        };
+      };
+    };
+  };
 in
 {
+  users.users.filebrowser = {
+    isSystemUser = true;
+    group = "users";
+  };
+
   services = {
     cockpit = {
       enable = true;
@@ -33,20 +74,6 @@ in
               "wss://100.122.18.36:${toString ports.cockpit}"
             ]
           );
-        };
-      };
-    };
-
-    filebrowser = {
-      enable = true;
-      openFirewall = false;
-      settings = {
-        address = "127.0.0.1";
-        port = ports.filebrowser;
-        root = "/srv/storage";
-        auth.methods.proxy = {
-          enabled = true;
-          header = "Remote-User";
         };
       };
     };
@@ -244,58 +271,93 @@ in
     #pkgs.cockpit-zfs
     pkgs.cockpit
     pkgs.tinyauth
-    (pkgs.writeShellScriptBin "tinyauth-setup" ''
+    pkgs.filebrowser-quantum
+    (pkgs.writeShellScriptBin "tinyauth-user" ''
       set -euo pipefail
 
       if [ "$(id -u)" -ne 0 ]; then
-        echo "Run as root: sudo tinyauth-setup" >&2
+        echo "Run as root: sudo tinyauth-user <set|del|list> [username]" >&2
         exit 1
       fi
 
-      trap 'stty echo 2>/dev/null || true' EXIT INT TERM
-
-      printf "Username: "
-      read -r USERNAME
-      USERNAME=$(printf '%s' "$USERNAME" | ${pkgs.coreutils}/bin/tr -d '\r\n')
-
-      if [ -z "$USERNAME" ]; then
-        echo "Username cannot be empty." >&2
-        exit 1
-      fi
-
-      printf "Password: "
-      stty -echo
-      read -r PASSWORD
-      stty echo
-      printf "\n"
-      PASSWORD=$(printf '%s' "$PASSWORD" | ${pkgs.coreutils}/bin/tr -d '\r\n')
-
-      if [ -z "$PASSWORD" ]; then
-        echo "Password cannot be empty." >&2
-        exit 1
-      fi
-
-      HASH_PAIR=$(printf '%s' "$PASSWORD" | ${pkgs.apacheHttpd}/bin/htpasswd -niB "$USERNAME" | ${pkgs.coreutils}/bin/tr -d '\r\n')
+      USERS_FILE="/etc/tinyauth.users"
       ENV_FILE="/etc/tinyauth.env"
+      ACTION="''${1:-}"
+      USERNAME="''${2:-}"
 
-      ${pkgs.coreutils}/bin/install -m 0600 -o root -g root /dev/null "$ENV_FILE"
-      printf 'TINYAUTH_AUTH_USERS=%s\n' "$HASH_PAIR" > "$ENV_FILE"
+      if [ ! -f "$USERS_FILE" ]; then
+        ${pkgs.coreutils}/bin/install -m 0600 -o root -g root /dev/null "$USERS_FILE"
+      fi
 
-      ${pkgs.systemd}/bin/systemctl reset-failed tinyauth.service >/dev/null 2>&1 || true
-      ${pkgs.systemd}/bin/systemctl restart tinyauth.service
-      echo "Updated $ENV_FILE and restarted tinyauth.service."
+      if [ ! -f "$ENV_FILE" ] || ! ${pkgs.gnugrep}/bin/grep -q "^TINYAUTH_AUTH_USERSFILE=" "$ENV_FILE"; then
+        ${pkgs.coreutils}/bin/install -m 0600 -o root -g root /dev/null "$ENV_FILE"
+        printf 'TINYAUTH_AUTH_USERSFILE=%s\n' "$USERS_FILE" > "$ENV_FILE"
+      fi
+
+      case "$ACTION" in
+        set)
+          if [ -z "$USERNAME" ]; then
+            echo "Usage: sudo tinyauth-user set <username>" >&2
+            exit 1
+          fi
+          # Creates the user or updates their password if they already exist
+          ${pkgs.apacheHttpd}/bin/htpasswd -B "$USERS_FILE" "$USERNAME"
+          ${pkgs.coreutils}/bin/chmod 600 "$USERS_FILE"
+          ${pkgs.systemd}/bin/systemctl restart tinyauth.service
+          echo "User '$USERNAME' saved and tinyauth restarted."
+          ;;
+        del)
+          if [ -z "$USERNAME" ]; then
+            echo "Usage: sudo tinyauth-user del <username>" >&2
+            exit 1
+          fi
+          ${pkgs.apacheHttpd}/bin/htpasswd -D "$USERS_FILE" "$USERNAME"
+          ${pkgs.systemd}/bin/systemctl restart tinyauth.service
+          echo "User '$USERNAME' removed and tinyauth restarted."
+          ;;
+        list)
+          ${pkgs.coreutils}/bin/cut -d: -f1 "$USERS_FILE"
+          ;;
+        *)
+          echo "Usage: sudo tinyauth-user <set|del|list> [username]" >&2
+          echo "  set <username>  Create user or update existing password" >&2
+          echo "  del <username>  Remove user" >&2
+          echo "  list            List all users" >&2
+          exit 1
+          ;;
+      esac
     '')
   ];
 
   systemd = {
-    services = lib.genAttrs [ "immich-server" "forgejo" "transmission" "docker" ] (_: {
-      requires = [ "zfs-import-tank.service" ];
-      after = [
-        "zfs-import-tank.service"
-        "zfs-mount.service"
-      ];
-      unitConfig.AssertPathIsMountPoint = "/srv/storage";
-    });
+    services = lib.mkMerge [
+      (lib.genAttrs [ "immich-server" "forgejo" "transmission" "docker" "filebrowser-quantum" ] (_: {
+        requires = [ "zfs-import-tank.service" ];
+        after = [
+          "zfs-import-tank.service"
+          "zfs-mount.service"
+        ];
+        unitConfig.AssertPathIsMountPoint = "/srv/storage";
+      }))
+      {
+        filebrowser-quantum = {
+          description = "File Browser Quantum";
+          wantedBy = [ "multi-user.target" ];
+          after = [ "network.target" ];
+          environment = {
+            FILEBROWSER_DATABASE_PATH = "/var/lib/filebrowser-quantum/filebrowser.sqlite";
+          };
+          serviceConfig = {
+            User = "filebrowser";
+            Group = "users";
+            StateDirectory = "filebrowser-quantum";
+            WorkingDirectory = "/var/lib/filebrowser-quantum";
+            ExecStart = "${pkgs.filebrowser-quantum}/bin/filebrowser-quantum -c ${filebrowserConfig}";
+            Restart = "on-failure";
+          };
+        };
+      }
+    ];
 
     targets = {
       sleep.enable = false;
