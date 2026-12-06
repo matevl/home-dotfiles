@@ -10,10 +10,6 @@
     lazygit.enable = true;
     screen.enable = true;
 
-    # Python
-    uv.enable = true;
-    ruff.enable = true;
-
     # NIX
     nh = {
       enable = true;

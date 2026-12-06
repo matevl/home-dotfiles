@@ -9,14 +9,10 @@
     # --- Code tools ---
     # C/C++
     gnumake
-    cmake
     clang-tools
 
     # Rust
-    rustc
-    cargo
     rustfmt
-    clippy
 
     # Python
     python3

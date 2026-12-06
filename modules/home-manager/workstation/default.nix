@@ -13,5 +13,8 @@
     ./xdg.nix
     ../core
     ./niri
+    ../features
   ];
+
+  config.myHomeSettings.code.enable = true;
 }
