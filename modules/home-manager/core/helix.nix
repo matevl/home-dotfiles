@@ -116,6 +116,9 @@
             "stdio"
           ];
         };
+        rust-analyzer.config = {
+          check.command = "clippy";
+        };
       };
     };
   };
