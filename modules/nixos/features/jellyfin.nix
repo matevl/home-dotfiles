@@ -26,5 +26,7 @@ in
       "video"
       "render"
     ];
+
+    hardware.graphics.enable = true;
   };
 }
