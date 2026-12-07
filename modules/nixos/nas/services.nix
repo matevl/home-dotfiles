@@ -112,7 +112,7 @@ in
       };
       services = [
         {
-          "Media & Files" = [
+          "Docs & Notes" = [
             {
               "Aldine (LaTeX)" = {
                 icon = "overleaf.png";
@@ -120,6 +120,17 @@ in
                 description = "Collaborative LaTeX editor";
               };
             }
+            {
+              Trilium = {
+                icon = "trilium.png";
+                href = url "trilium";
+                description = "Knowledge base & notes";
+              };
+            }
+          ];
+        }
+        {
+          "Media & Files" = [
             {
               FileBrowser = {
                 icon = "filebrowser.png";
@@ -146,13 +157,6 @@ in
                 icon = "transmission.png";
                 href = url "torrent";
                 description = "Torrent client";
-              };
-            }
-            {
-              Trilium = {
-                icon = "trilium.png";
-                href = url "trilium";
-                description = "Knowledge base & notes";
               };
             }
           ];
