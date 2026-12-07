@@ -40,7 +40,7 @@ let
     latex = {
       listen = 8446;
       backend = ports.aldine;
-      auth = false;
+      auth = true;
     };
     photos = {
       listen = 8447;
@@ -55,12 +55,12 @@ let
     trilium = {
       listen = 8449;
       backend = ports.trilium;
-      auth = false;
+      auth = true;
     };
     status = {
       listen = 8450;
       backend = ports.uptimeKuma;
-      auth = false;
+      auth = true;
     };
   };
   portSuffix = s: if s.listen == ports.caddyHttps then "" else ":${toString s.listen}";
