@@ -9,6 +9,12 @@
     };
     lazygit.enable = true;
     screen.enable = true;
+    zoxide = {
+      enable = true;
+      enableBashIntegration = false;
+      enableZshIntegration = true;
+      options = [ "--cmd cd" ];
+    };
 
     # NIX
     nh = {
