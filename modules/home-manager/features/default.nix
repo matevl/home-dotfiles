@@ -1,4 +1,4 @@
 { ... }:
 {
-  imports = [ ./code.nix ];
+  imports = [ ./dev-tools.nix ];
 }

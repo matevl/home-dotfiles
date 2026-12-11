@@ -9,10 +9,6 @@
     # --- Code tools ---
     # C/C++
     gnumake
-    clang-tools
-
-    # Rust
-    rustfmt
 
     # Python
     python3
