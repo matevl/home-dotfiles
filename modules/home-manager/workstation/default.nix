@@ -13,6 +13,7 @@
     ./xdg.nix
     ../core
     ./niri
+    ./umbriel
     ../features
   ];
 

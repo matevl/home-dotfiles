@@ -1,0 +1,83 @@
+[general]
+autostart = ["dms run"]
+xwayland = true
+
+[input.keyboard]
+layout = "fr"
+
+[input.touchpad]
+enabled = true
+tap = true
+natural_scroll = true
+
+[appearance]
+border_width = 0
+
+[layout]
+mode = "scrolling"
+gap = 10
+extent_presets = [0.33333, 0.5, 0.66667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+[keybinds]
+"Mod+Space" = "overview-toggle"
+"Mod+Return" = "spawn kitty"
+"Mod+Shift+E" = "session-quit"
+"Mod+D" = "spawn dms ipc launcher toggle"
+"Mod+Shift+Q" = "window-close"
+
+"Ctrl+Alt+L" = "spawn dms ipc lock lock"
+
+"XF86MonBrightnessUp" = "spawn brightnessctl set 10%+"
+"XF86MonBrightnessDown" = "spawn brightnessctl set 10%-"
+"XF86AudioRaiseVolume" = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
+"XF86AudioLowerVolume" = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+"XF86AudioMute" = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+
+"Mod+Left" = "focus-left"
+"Mod+Right" = "focus-right"
+"Mod+Down" = "workspace-next"
+"Mod+Up" = "workspace-previous"
+
+"Mod+Ctrl+Left" = "window-modify-primary-extent -0.1"
+"Mod+Ctrl+Right" = "window-modify-primary-extent 0.1"
+
+"Mod+Shift+Left" = "move-left"
+"Mod+Shift+Down" = "window-move-to-workspace-next"
+"Mod+Shift+Up" = "window-move-to-workspace-previous"
+"Mod+Shift+Right" = "move-right"
+
+"Mod+semicolon" = "window-consume-or-expel-left"
+"Mod+colon" = "window-consume-or-expel-right"
+"Mod+F" = "window-toggle-maximize"
+"Mod+Shift+F" = "window-toggle-fullscreen"
+"Mod+M" = "maximize-to-edges"
+"Mod+R" = "window-cycle-primary-extent"
+
+"Mod+ampersand" = "workspace-switch --index 1"
+"Mod+eacute" = "workspace-switch --index 2"
+"Mod+quotedbl" = "workspace-switch --index 3"
+"Mod+apostrophe" = "workspace-switch --index 4"
+"Mod+parenleft" = "workspace-switch --index 5"
+"Mod+minus" = "workspace-switch --index 6"
+"Mod+egrave" = "workspace-switch --index 7"
+"Mod+underscore" = "workspace-switch --index 8"
+"Mod+ccedilla" = "workspace-switch --index 9"
+"Mod+agrave" = "workspace-switch --index 10"
+
+"Mod+Shift+ampersand" = "window-move-to-workspace --index 1"
+"Mod+Shift+eacute" = "window-move-to-workspace --index 2"
+"Mod+Shift+quotedbl" = "window-move-to-workspace --index 3"
+"Mod+Shift+apostrophe" = "window-move-to-workspace --index 4"
+"Mod+Shift+parenleft" = "window-move-to-workspace --index 5"
+"Mod+Shift+minus" = "window-move-to-workspace --index 6"
+"Mod+Shift+egrave" = "window-move-to-workspace --index 7"
+"Mod+Shift+underscore" = "window-move-to-workspace --index 8"
+"Mod+Shift+ccedilla" = "window-move-to-workspace --index 9"
+"Mod+Shift+agrave" = "window-move-to-workspace --index 10"
+
+"Print" = "spawn dms screenshot"
+"Ctrl+Print" = "spawn dms screenshot full"
+"Alt+Print" = "spawn dms screenshot window"
