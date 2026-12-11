@@ -16,5 +16,5 @@
     ../features
   ];
 
-  config.myHomeSettings.code.enable = true;
+  config.myHomeSettings.devTools.enable = true;
 }

@@ -8,4 +8,6 @@
   ];
 
   myNixosSettings.desktopEnvironment.enable = lib.mkDefault true;
+
+  services.zerotierone.enable = true;
 }

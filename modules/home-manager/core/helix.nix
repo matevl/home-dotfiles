@@ -7,13 +7,6 @@
 
     extraPackages = with pkgs; [
       nixd
-      python3Packages.python-lsp-server
-      rust-analyzer
-      clang-tools
-      netcat
-      lemminx
-      yaml-language-server
-      taplo
     ];
 
     settings = {
