@@ -14,8 +14,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = with pkgs; [
-      steam-run
+    environment.systemPackages = [
+      pkgs.steam-run
+      pkgs.unstable.epic-games-launcher
     ];
 
     hardware = {
