@@ -12,8 +12,8 @@
       };
     };
 
-    home.packages = with pkgs; [
-      unstable.heroic
+    home.packages = [
+      pkgs.unstable.epic-games-launcher
     ];
   };
 }
