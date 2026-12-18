@@ -203,9 +203,6 @@ in
       openFirewall = false;
       mediaLocation = "/srv/storage/immich";
       accelerationDevices = null;
-
-      # Temporary workaround: python3.14-openexr fails to build in nixos-26.11
-      machine-learning.enable = false;
     };
 
     logind.settings.Login = {
