@@ -13,6 +13,11 @@
     };
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
+
+    jovian = {
+      url = "github:Jovian-Experiments/Jovian-NixOS";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
@@ -39,8 +44,9 @@
         {
           hostname,
           profile ? ./modules/home-manager/workstation,
+          nixpkgsInput ? nixpkgs,
         }:
-        nixpkgs.lib.nixosSystem {
+        nixpkgsInput.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
           modules = [
@@ -81,6 +87,10 @@
         nas = mkHost {
           hostname = "nas";
           profile = ./modules/home-manager/core;
+        };
+        steamdeck = mkHost {
+          hostname = "steamdeck";
+          nixpkgsInput = nixpkgs-unstable;
         };
       };
     };
