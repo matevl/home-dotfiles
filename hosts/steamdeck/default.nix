@@ -24,7 +24,7 @@
   home-manager.sharedModules = [
     {
       myHomeSettings = {
-        desktopEnvironmentConfig.enable = false;
+        niri.enable = false;
         stateVersion = "26.11";
       };
     }

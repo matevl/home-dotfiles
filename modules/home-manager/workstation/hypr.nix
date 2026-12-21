@@ -1,6 +1,6 @@
 { config, lib, ... }:
 {
-  config = lib.mkIf config.myHomeSettings.desktopEnvironmentConfig.enable {
+  config = lib.mkIf config.myHomeSettings.niri.enable {
     services.hypridle = {
       enable = true;
       settings = {

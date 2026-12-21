@@ -5,7 +5,7 @@
   ...
 }:
 {
-  config = lib.mkIf config.myHomeSettings.desktopEnvironmentConfig.enable {
+  config = lib.mkIf config.myHomeSettings.gnome.enable {
     # Theme consistency
     gtk = {
       enable = true;

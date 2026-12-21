@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   ...
 }:
 
@@ -34,12 +35,28 @@
         enable = lib.mkDefault true;
         autoStart = lib.mkDefault true;
         user = lib.mkDefault config.myNixosSettings.username;
-        desktopSession = lib.mkDefault "plasma";
+        desktopSession = lib.mkDefault "gnome";
       };
 
       decky-loader.enable = lib.mkDefault true;
     };
 
-    services.desktopManager.plasma6.enable = lib.mkDefault true;
+    environment = {
+      gnome.excludePackages = with pkgs; [
+        gnome-tour
+        gnome-console
+        epiphany
+        geary
+        gnome-music
+        gnome-calendar
+        gnome-contacts
+        gnome-maps
+        gnome-weather
+      ];
+
+      sessionVariables.NIXOS_OZONE_WL = "1";
+    };
+
+    services.desktopManager.gnome.enable = lib.mkDefault true;
   };
 }
