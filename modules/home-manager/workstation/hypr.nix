@@ -3,6 +3,7 @@
   config = lib.mkIf config.myHomeSettings.niri.enable {
     services.hypridle = {
       enable = true;
+      systemdTarget = "niri.service";
       settings = {
         general = {
           lock_cmd = "dms ipc lock lock";
