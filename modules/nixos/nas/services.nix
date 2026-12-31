@@ -213,10 +213,12 @@ in
 
     transmission = {
       enable = true;
+      group = "users";
       openFirewall = false;
       package = pkgs.transmission_4;
       webHome = pkgs.flood-for-transmission;
       settings = {
+        umask = 2; # Octal 002 (group-writable)
         rpc-port = ports.transmission;
         rpc-bind-address = "127.0.0.1";
         rpc-whitelist-enabled = false;
@@ -376,8 +378,8 @@ in
       "d /srv/stacks 0755 root root -" # Docker Compose stacks
       "f /etc/tinyauth.env 0600 root root -" # Tinyauth secret and credentials
       "d /srv/storage/immich 0750 immich immich -" # Immich media library
-      "d /srv/storage/downloads 0775 transmission users -" # Transmission download folder
-      "d /srv/storage/downloads/.incomplete 0775 transmission users -" # Transmission incomplete folder
+      "d /srv/storage/downloads 2775 transmission users -" # Transmission download folder
+      "d /srv/storage/downloads/.incomplete 2775 transmission users -" # Transmission incomplete folder
       "d /srv/storage/forgejo 0750 forgejo forgejo -" # Forgejo Git repositories and data
       "d /srv/storage/aldine 0755 root root -" # Aldine LaTeX root directory
       "d /srv/storage/aldine/data 0755 root root -" # Aldine projects and uploaded files
